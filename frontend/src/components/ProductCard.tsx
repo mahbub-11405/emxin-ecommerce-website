@@ -15,6 +15,7 @@ export default function ProductCard({p,tag}:{p:any;tag?:string}){
   const sub=p.subtitle||(sameText(cat,p.name)?'':cat); // don't repeat the product name in small letters
   const badge=tag||p.badge||(p.stock<=0?'':p.featured?'Featured':p.new_collection?'New':'');
   const low=p.stock>0&&p.stock<=(p.low_stock_threshold??5);
+  const sold=Number(p.sold_total??((Number(p.sold_count)||0)+(Number(p.sold_offline)||0)))||0; // website + outside sales (Admin → product → Basics)
   const fill=!!img&&p.image_fit!=='contain'; // photos fill the card top; cut-outs float on a light background
   return <article className={'pc'+(fill?' pc-fill':'')}>
     <Link href={`/product/${p.slug}`} className="pc-link" aria-label={p.name}>
@@ -31,7 +32,7 @@ export default function ProductCard({p,tag}:{p:any;tag?:string}){
     </Link>
     {/* stock: sky blue when plenty; "Only N left" / "Restocking soon" blink so customers see it is running out */}
     <p className={'pc-stock'+(p.stock<=0?' out blink':low?' low blink':' ok')}>{p.stock<=0?'Restocking soon':low?`Only ${p.stock} left`:`In stock: ${p.stock} pcs`}</p>
-    <div className="pc-foot"><Stars value={p.rating} count={Number(p.review_count)||0}/><AddButton p={p}/></div>
+    <div className="pc-foot"><div className="pc-rate"><Stars value={p.rating} count={Number(p.review_count)||0}/>{sold>0&&<span className="pc-sold">{sold.toLocaleString('en-IN')} Sold</span>}</div><AddButton p={p}/></div>
     <div className="pc-heart"><WishlistHeart productId={p._id}/></div>
   </article>;
 }

@@ -330,14 +330,21 @@ def products(category: str|None=None,brand: str|None=None,q: str|None=None,limit
     if q: f.setdefault('$and',[]).extend(search_filter(q))
     if sort in ('price_asc','price_desc','newest'):  # by selling price (sale price when set)
         return serialize(with_names(catalog(f,sort,min(limit,100))))
-    order={'rating':[('rating',-1),('review_count',-1)],'popular':[('sold_count',-1)]}.get(sort)
+    if sort=='popular':  # website sales + sales outside the website
+        rows=list(db.products.aggregate([{'$match':f},{'$project':LIST_HIDE},{'$addFields':{'_sold':{'$add':[{'$ifNull':['$sold_count',0]},{'$ifNull':['$sold_offline',0]}]}}},{'$sort':{'_sold':-1,'_id':1}},{'$limit':min(limit,100)}]))
+        return serialize(with_names([with_sold(p) for p in rows]))
+    order={'rating':[('rating',-1),('review_count',-1)]}.get(sort)
     if order: return serialize(with_names(list(db.products.find(f,LIST_HIDE).sort(order).limit(min(limit,100)))))
     return serialize(with_names(catalog(f,None,min(limit,100))))  # default = Admin's Product order
+
+def with_sold(p):
+    """sold_total = delivered website orders + real sales outside the website (Admin → product → Basics)."""
+    p.pop('_sold',None); p['sold_total']=int(p.get('sold_count') or 0)+int(p.get('sold_offline') or 0); return p
 
 def with_names(rows):
     """Adds category_name/brand_name to product lists so cards never show a raw slug."""
     cats={c['slug']:c.get('name') for c in db.categories.find({},{'slug':1,'name':1})}
-    for p in rows: p['category_name']=cats.get(p.get('category_slug')) or (p.get('category_slug') or '').replace('-',' ').title()
+    for p in rows: with_sold(p); p['category_name']=cats.get(p.get('category_slug')) or (p.get('category_slug') or '').replace('-',' ').title()
     return rows
 
 @app.get('/api/v1/products/{slug}')
@@ -347,7 +354,7 @@ def product(slug:str):
     if not p: raise HTTPException(404,'Product not found')
     b=db.brands.find_one({'slug':p.get('brand_slug')},{'name':1}); c=db.categories.find_one({'slug':p.get('category_slug')},{'name':1})
     p['brand_name']=(b or {}).get('name') or (p.get('brand_slug') or '').upper(); p['category_name']=(c or {}).get('name') or (p.get('category_slug') or '').replace('-',' ').title()
-    return serialize(p)
+    return serialize(with_sold(p))
 
 
 # ---------- Customer accounts / first-party CRM analytics ----------

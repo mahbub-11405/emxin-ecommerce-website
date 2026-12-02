@@ -548,6 +548,8 @@ main.container.section>.two>.panel h2,main.container.section>.two>div>h1{margin-
 .pc .pc-stock.out{color:var(--red)}
 .pc-foot .stars{display:inline-flex;align-items:center;gap:1px}
 .pc-foot .star-count{margin-left:6px;font-size:13px;color:var(--muted)}
+.pc-rate{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;min-width:0}
+.pc-sold{margin-left:8px;padding-left:8px;border-left:1px solid var(--line-2);font-size:13px;font-weight:700;color:#EA580C;white-space:nowrap}
 .cat-tile{padding:18px 18px 16px;border-radius:20px;overflow:hidden}
 .cat-img{height:110px;margin-bottom:8px}
 .cat-img img{max-height:110px;transition:transform .35s ease}

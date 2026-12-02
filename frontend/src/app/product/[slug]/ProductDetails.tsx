@@ -71,7 +71,7 @@ export default function ProductDetails({product:p,bulkThreshold=20,retailCap=5,d
       <section className="pd-info">
         {catLabel&&<div className="pd-cat">{catLabel}</div>}
         <h1>{p.name}</h1>
-        <button type="button" className="pd-rate" onClick={()=>goTab('Reviews')} aria-label="See the reviews">{Number(p.review_count)>0&&<><Stars value={p.rating} size={18}/><span><b>{p.rating}</b> ({p.review_count} Reviews)</span></>}{Number(p.sold_count)>0&&<span className="pd-sold">{p.sold_count} Sold</span>}</button>
+        <button type="button" className="pd-rate" onClick={()=>goTab('Reviews')} aria-label="See the reviews">{Number(p.review_count)>0&&<><Stars value={p.rating} size={18}/><span><b>{p.rating}</b> ({p.review_count} Reviews)</span></>}{Number(p.sold_total??((Number(p.sold_count)||0)+(Number(p.sold_offline)||0)))>0&&<span className="pd-sold">{p.sold_total??((Number(p.sold_count)||0)+(Number(p.sold_offline)||0))} Sold</span>}</button>
         <div className="pd-meta">{p.brand_name&&<span>Brand: {p.brand_name}</span>}{p.model&&<span>Model: {p.model}</span>}{p.sku&&<span>SKU: {p.sku}</span>}</div>
         <div className="pd-price"><b>৳ {price.toLocaleString('en-IN')}</b>{off>0&&<><del>৳ {Number(p.price).toLocaleString('en-IN')}</del><span className="off"><Icon name="flame" size={16} stroke={2.2}/>{off}% OFF</span></>}</div>
         {(save>0||cpSave>0||digSave>0)&&<div className="pd-save"><Icon name="percent" size={15} stroke={2.4}/><span>{save>0&&<>You save <b>৳ {save.toLocaleString('en-IN')}</b> on this order</>}{(cpSave>0||digSave>0)&&<em className="pd-save-more">{save>0?' · ':''}More discount with {[cpSave>0&&'coupon',digSave>0&&'bKash/Nagad'].filter(Boolean).join(' & ')}</em>}</span></div>}

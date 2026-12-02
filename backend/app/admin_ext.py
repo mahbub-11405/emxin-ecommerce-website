@@ -691,7 +691,7 @@ def duplicate_product(product_id: str, authorization: str | None = Header(None))
         n += 1
     codes = next_product_codes(db, p.get('category_slug', ''), p.get('brand_slug', ''), p.get('model', ''))  # copy gets its own SKU (…-2) and next stock code
     p.update({'sku': codes['sku'], 'compare_note': codes['compare_note'] or p.get('compare_note', '')})
-    p.update({'slug': slug, 'name': p['name'] + ' (Copy)', 'status': 'draft', 'reserved': 0, 'sold_count': 0,
+    p.update({'slug': slug, 'name': p['name'] + ' (Copy)', 'status': 'draft', 'reserved': 0, 'sold_count': 0, 'sold_offline': 0,
               'rating': 0, 'review_count': 0, 'created_at': now(), 'updated_at': now()})
     r = db.products.insert_one(p)
     return {'id': str(r.inserted_id), 'slug': slug}

@@ -7,7 +7,7 @@ import {parseSpecs} from '@/lib/productText';
 import {api,put,del,postJSON,tk,downloadCSV,mediaFolder,slugify} from '@/lib/api';
 import {DropZone,MediaPicker} from '@/components/Media';
 
-const BLANK:any={name:'',name_bn:'',slug:'',subtitle:'',category_slug:'',brand_slug:'',model:'',sku:'',compare_note:'',price:0,sale_price:null,stock:0,low_stock_threshold:5,weight_kg:.3,
+const BLANK:any={name:'',name_bn:'',slug:'',subtitle:'',category_slug:'',brand_slug:'',model:'',sku:'',compare_note:'',price:0,sale_price:null,stock:0,low_stock_threshold:5,sold_offline:0,weight_kg:.3,
   colors:['Black'],color_hex:{Black:'#111111'},features:[],highlights:[],features_bn:[],specifications:[],box_contents:[],faq:[],description:'',description_bn:'',images:[],video_url:'',media:[],promo_image_url:'',
   status:'draft',featured:false,new_collection:false,badge:'',has_camera:false,best_selling:false,sort_order:0,seo_title:'',seo_description:''};
 const lines=(a:string[])=>(a||[]).join('\n');const toLines=(s:string)=>s.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -53,7 +53,7 @@ function ProductForm({initial,cats,brands,onSaved}:{initial:any;cats:any[];brand
   const[drag,setDrag]=useState(-1);const[over,setOver]=useState(-1);
   const coverIdx=f.media.findIndex((m:any)=>m.type==='image');
   async function save(e?:React.FormEvent){e?.preventDefault();setBusy(true);try{
-    const body={...f,price:Number(f.price),sale_price:f.sale_price?Number(f.sale_price):null,stock:Number(f.stock),weight_kg:Number(f.weight_kg)||.3,sort_order:Number(f.sort_order)||0,low_stock_threshold:Number(f.low_stock_threshold)||0,faq:(f.faq||[]).filter((x:any)=>x.question&&x.answer)};
+    const body={...f,price:Number(f.price),sale_price:f.sale_price?Number(f.sale_price):null,stock:Number(f.stock),weight_kg:Number(f.weight_kg)||.3,sort_order:Number(f.sort_order)||0,low_stock_threshold:Number(f.low_stock_threshold)||0,sold_offline:Math.max(0,Math.floor(Number(f.sold_offline)||0)),faq:(f.faq||[]).filter((x:any)=>x.question&&x.answer)};
     ['_id','created_at','updated_at','reserved','sold_count','rating','review_count','brand_name','category_name'].forEach(k=>delete body[k]);
     if(body.sale_price&&body.sale_price>=body.price)throw new Error('Sale price must be lower than the regular price');
     if(pid)await put(`/admin/products/${pid}`,body);
@@ -73,6 +73,7 @@ function ProductForm({initial,cats,brands,onSaved}:{initial:any;cats:any[];brand
       <Field label="Sale price (৳)" hint={off?`Shows ${off}% OFF badge`:'Leave empty for no discount'}><input type="number" min="0" value={f.sale_price??''} onChange={e=>set('sale_price',e.target.value?Number(e.target.value):null)}/></Field>
       <Field label="Stock (pcs) *"><input required type="number" min="0" value={f.stock} onChange={e=>set('stock',e.target.value)}/></Field>
       <Field label="Low-stock alert at"><input type="number" min="0" value={f.low_stock_threshold} onChange={e=>set('low_stock_threshold',e.target.value)}/></Field>
+      <Field label="Sold outside the website" hint={`Real sales from Messenger, phone or courier parcels you booked yourself. Added to the website count (${Number(initial.sold_count)||0} delivered website orders); the store shows ${(Number(initial.sold_count)||0)+(Math.max(0,Math.floor(Number(f.sold_offline)||0)))} Sold. Enter real sales only.`}><input type="number" min="0" step="1" value={f.sold_offline??0} onChange={e=>set('sold_offline',e.target.value)}/></Field>
       <Field label="Weight (kg)" hint="Used for estimated shipping on 6+ pcs"><input type="number" step="0.01" min="0.01" value={f.weight_kg} onChange={e=>set('weight_kg',e.target.value)}/></Field>
       <Field label="URL slug" hint="Auto from name + model (TXK + MR-1 → txk-mr-1). Only used in the web address, not shown on the page. Changing it later breaks old links."><input value={f.slug} onChange={e=>set('slug',e.target.value)} placeholder="aimb-g2-pro"/></Field>
       <Field label="Stock bar code / label" hint="Auto: EMXIN-category code-serial, numbered separately per category (EMXIN-SSG-00001, 00002…). Shown on the right of the green stock bar. Category codes are set in Categories."><input value={f.compare_note} onChange={e=>set('compare_note',e.target.value)}/></Field>
@@ -131,7 +132,7 @@ export default function Products(){
   async function stock(p:any){const v=prompt(`Adjust stock for ${p.name} (current ${p.stock}). Enter + or − amount, e.g. 10 or -2:`);if(!v)return;const delta=parseInt(v,10);if(!delta)return;const reason=prompt('Reason (e.g. new shipment, damaged):')||'';try{await put(`/admin/products/${p._id}/stock`,{delta,reason});toast.ok('Stock updated');load()}catch(e:any){toast.err(e.message)}}
   return <Shell>
     <PageHead title="Products" sub="Create, edit and publish products. Media uploads go to S3 and are served via CloudFront.">
-      <button className="btn btn-ghost" onClick={()=>rows&&downloadCSV('emxin-products.csv',rows,[['Name','name'],['SKU','sku'],['Category','category_slug'],['Price','price'],['Sale','sale_price'],['Stock','stock'],['Reserved','reserved'],['Sold','sold_count'],['Status','status']])}><Icon name="download" size={17}/>Export</button>
+      <button className="btn btn-ghost" onClick={()=>rows&&downloadCSV('emxin-products.csv',rows,[['Name','name'],['SKU','sku'],['Category','category_slug'],['Price','price'],['Sale','sale_price'],['Stock','stock'],['Reserved','reserved'],['Sold (website)','sold_count'],['Sold (outside)','sold_offline'],['Status','status']])}><Icon name="download" size={17}/>Export</button>
       <button className="btn" onClick={()=>setEdit({...BLANK})}><Icon name="plus" size={18}/>Add product</button></PageHead>
     <div className="filters"><div className="search-in"><Icon name="search" size={17}/><input placeholder="Search name, SKU, model" value={q} onChange={e=>setQ(e.target.value)}/></div>
       <select value={cat} onChange={e=>setCat(e.target.value)}><option value="">All categories</option>{cats.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
@@ -140,7 +141,7 @@ export default function Products(){
       <td><div className="prod-cell">{img?<img src={img} alt=""/>:<span className="noimg"><Icon name="products" size={18}/></span>}<div><b>{p.name}</b><small className="muted">{p.sku||p.slug}{p.badge&&<> · <span className="st st-purple">{p.badge}</span></>}{p.best_selling&&<> · <span className="st st-red">Best Selling</span></>}{p.featured&&<> · Featured</>}{p.new_collection&&<> · New</>}</small></div></div></td>
       <td>{cats.find(c=>c.slug===p.category_slug)?.name||p.category_slug}</td><td><b>{tk(p.sale_price||p.price)}</b>{p.sale_price&&<><br/><del className="muted">{tk(p.price)}</del></>}</td>
       <td><button className={'stock-chip'+(p.stock<=0?' out':p.stock<=(p.low_stock_threshold??5)?' low':'')} onClick={()=>stock(p)} title="Adjust stock">{p.stock}</button>{p.reserved>0&&<small className="muted"> ({p.reserved} reserved)</small>}</td>
-      <td>{p.sold_count||0}</td><td>{p.review_count?`${p.rating}★ (${p.review_count})`:'—'}</td><td><Status s={p.status}/></td>
+      <td><b>{(p.sold_count||0)+(p.sold_offline||0)}</b>{p.sold_offline>0&&<small className="muted"><br/>{p.sold_count||0} website + {p.sold_offline} outside</small>}</td><td>{p.review_count?`${p.rating}★ (${p.review_count})`:'—'}</td><td><Status s={p.status}/></td>
       <td className="r nowrap"><button className="btn btn-sm btn-soft" onClick={()=>openEdit(p)}><Icon name="edit" size={15}/>Edit</button> <button className="ib" title="Duplicate" onClick={async()=>{try{await postJSON(`/admin/products/${p._id}/duplicate`,{});toast.ok('Duplicated as draft');load()}catch(e:any){toast.err(e.message)}}}><Icon name="copy" size={16}/></button><Confirm cls="ib danger" text={`Delete ${p.name}? Products with orders are hidden instead.`} onYes={async()=>{try{const r=await del(`/admin/products/${p._id}`);toast.ok(r.message||'Deleted');load()}catch(e:any){toast.err(e.message)}}}><Icon name="trash" size={16}/></Confirm></td></tr>})}</tbody></table></div>:<Empty text="No products yet. Add your first product." icon="products"/>}</div>
     <Drawer open={!!edit} width={760} title={edit?._id?`Edit · ${edit.name}`:'Add product'} onClose={()=>{setEdit(null);history.replaceState(null,'','/products')}}>{edit&&<ProductForm key={edit._id||'new'} initial={edit} cats={cats} brands={brands} onSaved={load}/>}</Drawer>
   </Shell>;
