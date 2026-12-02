@@ -50,7 +50,6 @@ class ProductInput(BaseModel):
     best_selling: bool=False  # extra blinking “Best Selling” tag on product cards, shown together with the card badge
     color_hex: dict[str,str]={}; sort_order: int=0; image_fit: Literal['','contain','cover']=''; low_stock_threshold: int=Field(default=5,ge=0)
     compare_note: str=''; promo_image_url: str=''; highlights: list[str]=[]
-    usage_notice: str=Field(default='',max_length=1500)  # responsible-use warning (e.g. 'not for exam cheating'); shown on the product page and at checkout, saved on each order
     sold_offline: int=Field(default=0,ge=0,le=1000000)  # real sales outside the website (Messenger, phone, hand-booked courier); added to the website 'Sold' count
     seo_title: str=Field(default='',max_length=120); seo_description: str=Field(default='',max_length=320)  # Google title / description; empty = made from the name and description
 class CategoryInput(BaseModel):

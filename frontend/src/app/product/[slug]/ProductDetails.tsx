@@ -76,7 +76,6 @@ export default function ProductDetails({product:p,bulkThreshold=20,retailCap=5,d
         <div className="pd-price"><b>৳ {price.toLocaleString('en-IN')}</b>{off>0&&<><del>৳ {Number(p.price).toLocaleString('en-IN')}</del><span className="off"><Icon name="flame" size={16} stroke={2.2}/>{off}% OFF</span></>}</div>
         {(save>0||cpSave>0||digSave>0)&&<div className="pd-save"><Icon name="percent" size={15} stroke={2.4}/><span>{save>0&&<>You save <b>৳ {save.toLocaleString('en-IN')}</b> on this order</>}{(cpSave>0||digSave>0)&&<em className="pd-save-more">{save>0?' · ':''}More discount with {[cpSave>0&&'coupon',digSave>0&&'bKash/Nagad'].filter(Boolean).join(' & ')}</em>}</span></div>}
         <div className={'pd-stock'+(p.stock>0?'':' out')}><span><i><Icon name={p.stock>0?'check':'info'} size={14} stroke={3}/></i>{p.stock>0?<>In Stock: {p.stock} pcs</>:'Currently out of stock'}</span>{(p.compare_note||p.sku)&&<small>{p.compare_note||p.sku}</small>}</div>
-        {p.usage_notice&&<div className="use-warn" role="note"><Icon name="info" size={18} stroke={2.4}/><p><b>দায়িত্বশীল ব্যবহার · Responsible use</b><span>{p.usage_notice}</span></p></div>}
         {p.stock>0&&<ul className="pd-trust" aria-label="Why order from EMXIN">
           <li><Icon name="truck" size={17}/><span><b>Cash on Delivery</b> · পণ্য হাতে পেয়ে টাকা দিন</span></li>
           <li><Icon name="badgeCheck" size={17}/><span><b>100% Original</b> · অর্ডার পাওয়ার পর আমরা ফোনে কথা বলে অর্ডার নিশ্চিত করি</span></li>
