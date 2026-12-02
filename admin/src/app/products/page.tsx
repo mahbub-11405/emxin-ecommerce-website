@@ -7,7 +7,7 @@ import {parseSpecs} from '@/lib/productText';
 import {api,put,del,postJSON,tk,downloadCSV,mediaFolder,slugify} from '@/lib/api';
 import {DropZone,MediaPicker} from '@/components/Media';
 
-const BLANK:any={name:'',name_bn:'',slug:'',subtitle:'',category_slug:'',brand_slug:'',model:'',sku:'',compare_note:'',price:0,sale_price:null,stock:0,low_stock_threshold:5,sold_offline:0,weight_kg:.3,
+const BLANK:any={name:'',name_bn:'',slug:'',subtitle:'',category_slug:'',brand_slug:'',model:'',sku:'',compare_note:'',price:0,sale_price:null,stock:0,low_stock_threshold:5,sold_offline:0,usage_notice:'',weight_kg:.3,
   colors:['Black'],color_hex:{Black:'#111111'},features:[],highlights:[],features_bn:[],specifications:[],box_contents:[],faq:[],description:'',description_bn:'',images:[],video_url:'',media:[],promo_image_url:'',
   status:'draft',featured:false,new_collection:false,badge:'',has_camera:false,best_selling:false,sort_order:0,seo_title:'',seo_description:''};
 const lines=(a:string[])=>(a||[]).join('\n');const toLines=(s:string)=>s.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -76,6 +76,7 @@ function ProductForm({initial,cats,brands,onSaved}:{initial:any;cats:any[];brand
       <Field label="Sold outside the website" hint={`Real sales from Messenger, phone or courier parcels you booked yourself. Added to the website count (${Number(initial.sold_count)||0} delivered website orders); the store shows ${(Number(initial.sold_count)||0)+(Math.max(0,Math.floor(Number(f.sold_offline)||0)))} Sold. Enter real sales only.`}><input type="number" min="0" step="1" value={f.sold_offline??0} onChange={e=>set('sold_offline',e.target.value)}/></Field>
       <Field label="Weight (kg)" hint="Used for estimated shipping on 6+ pcs"><input type="number" step="0.01" min="0.01" value={f.weight_kg} onChange={e=>set('weight_kg',e.target.value)}/></Field>
       <Field label="URL slug" hint="Auto from name + model (TXK + MR-1 → txk-mr-1). Only used in the web address, not shown on the page. Changing it later breaks old links."><input value={f.slug} onChange={e=>set('slug',e.target.value)} placeholder="aimb-g2-pro"/></Field>
+      <Field label="Responsible use warning" hint="Optional. Shown as a red warning box on the product page and above the Place Order button; the customer agrees to it by ordering, and the text is saved on the order. Bangla and English both OK."><textarea rows={4} maxLength={1500} value={f.usage_notice||''} onChange={e=>set('usage_notice',e.target.value)} placeholder="যেমন: এই চশমা পরীক্ষায় অসদুপায় (cheating)-এর জন্য নয়…"/></Field>
       <Field label="Stock bar code / label" hint="Auto: EMXIN-category code-serial, numbered separately per category (EMXIN-SSG-00001, 00002…). Shown on the right of the green stock bar. Category codes are set in Categories."><input value={f.compare_note} onChange={e=>set('compare_note',e.target.value)}/></Field>
       <div className="span row" style={{alignItems:'center'}}><button type="button" className="btn btn-sm btn-ghost" disabled={!f.category_slug} onClick={()=>suggest(true)}><Icon name="refresh" size={15}/>Regenerate SKU &amp; stock code</button><small className="muted">{f.category_slug?'Uses the category, brand and model above.':'Choose a category first.'}</small></div>
     </div>}
